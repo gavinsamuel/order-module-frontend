@@ -1,0 +1,82 @@
+<div class="container">
+  <header>
+    <h1>Order Management</h1>
+    <p>Manage your orders with a clean and modern interface.</p>
+  </header>
+
+  <main>
+    <section class="order-form">
+      <h2>Place New Order</h2>
+      <form (ngSubmit)="addOrder()" #orderForm="ngForm">
+        <div class="form-group">
+          <label for="productName">Product Name</label>
+          <input type="text" id="productName" name="productName" [(ngModel)]="newOrder.productName" required placeholder="e.g. Pencil">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" [(ngModel)]="newOrder.quantity" required min="1">
+          </div>
+          <div class="form-group">
+            <label for="totalPrice">Total Price ($)</label>
+            <input type="number" id="totalPrice" name="totalPrice" [(ngModel)]="newOrder.totalPrice" required min="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="orderStatus">Order Status</label>
+          <select id="orderStatus" name="orderStatus" [(ngModel)]="newOrder.orderStatus">
+            <option value="Placed">Placed</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+
+        <button type="submit" [disabled]="!orderForm.form.valid || isSubmitting()" class="btn-primary">
+          {{ isSubmitting() ? 'Placing...' : 'Place Order' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="order-list">
+      <h2>Recent Orders</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Total Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders()">
+              <td>#{{ order.id }}</td>
+              <td>{{ order.productName }}</td>
+              <td>{{ order.quantity }}</td>
+              <td>${{ order.totalPrice }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="order.orderStatus.toLowerCase()">
+                  {{ order.orderStatus }}
+                </span>
+              </td>
+              <td>
+                <button (click)="deleteOrder(order.id)" class="btn-danger">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="orders().length === 0">
+              <td colspan="6" class="empty-state">No orders found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<router-outlet></router-outlet>
